@@ -23,9 +23,29 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Prepare Android project structure
+        run: |
+          mkdir -p app/src/main/java/com/eternaltrader/app/data
+          mkdir -p app/src/main/res/values
+          mv AndroidManifest.xml app/src/main/
+          mv styles.xml app/src/main/res/values/
+          mv MainActivity.kt app/src/main/java/com/eternaltrader/app/
+          mv Trade.kt TradeDao.kt TradeDatabase.kt BackupCodec.kt app/src/main/java/com/eternaltrader/app/data/
+          mv build.gradle.kts app/build.gradle.kts
+          cat > build.gradle.kts <<'EOF'
+          plugins {
+              id("com.android.application") version "8.7.3" apply false
+              id("org.jetbrains.kotlin.android") version "2.0.21" apply false
+              id("org.jetbrains.kotlin.plugin.compose") version "2.0.21" apply false
+              id("com.google.devtools.ksp") version "2.0.21-1.0.28" apply false
+          }
+          EOF
 
       - name: Build APK
-        run: gradle assembleDebug
+        run: gradle :app:assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
